@@ -1,0 +1,43 @@
+{
+  "name": "@melodyhub/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "start:go": "expo start --go",
+    "ios": "expo run:ios",
+    "prebuild": "expo prebuild --platform ios --clean",
+    "typecheck": "tsc --noEmit",
+    "bundle:check": "expo export --platform ios --output-dir .build/export"
+  },
+  "dependencies": {
+    "@expo/vector-icons": "^15.0.2",
+    "@gorhom/bottom-sheet": "^5.2.14",
+    "@tanstack/react-query": "^5.108.7",
+    "drizzle-orm": "^0.45.4",
+    "expo": "~58.1.2",
+    "expo-audio": "~58.0.12",
+    "expo-dev-client": "~58.0.22",
+    "expo-document-picker": "~58.0.5",
+    "expo-file-system": "~58.0.17",
+    "expo-image": "~58.0.19",
+    "expo-localization": "~58.0.5",
+    "expo-router": "~58.0.35",
+    "expo-sqlite": "~58.0.18",
+    "expo-status-bar": "~58.0.6",
+    "i18n-js": "^4.5.4",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-gesture-handler": "~3.3.0",
+    "react-native-reanimated": "4.7.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "zod": "^4.6.7",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  }
+}

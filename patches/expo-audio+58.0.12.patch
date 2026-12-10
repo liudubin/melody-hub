@@ -1,0 +1,40 @@
+diff --git a/node_modules/expo-audio/ios/AudioPlayer.swift b/node_modules/expo-audio/ios/AudioPlayer.swift
+index 0f68a52..b99a7f4 100644
+--- a/node_modules/expo-audio/ios/AudioPlayer.swift
++++ b/node_modules/expo-audio/ios/AudioPlayer.swift
+@@ -4,6 +4,8 @@ import Combine
+ private enum AudioConstants {
+   static let playbackStatus = "playbackStatusUpdate"
+   static let audioSample = "audioSampleUpdate"
++  /// MelodyHub patch: lock-screen / Control Center next & previous track commands.
++  static let remoteCommand = "remoteCommand"
+ }
+ 
+ public class AudioPlayer: SharedRef<AVPlayer>, Playable, LockScreenPlayable {
+@@ -527,6 +529,26 @@ public class AudioPlayer: SharedRef<AVPlayer>, Playable, LockScreenPlayable {
+     ref.pause()
+   }
+ 
++  // MARK: MelodyHub patch: forward lock-screen next/previous track commands to JS.
++  // The queue lives in JS (lazy stream URL resolution), so the native side must not
++  // switch tracks itself; it only reports the command. Visibility of the buttons is
++  // still controlled by `LockScreenOptions.showNextTrack` / `showPreviousTrack`.
++  var supportsNextTrack: Bool {
++    true
++  }
++
++  var supportsPreviousTrack: Bool {
++    true
++  }
++
++  func nextTrack() {
++    emit(event: AudioConstants.remoteCommand, payload: ["command": "next"])
++  }
++
++  func previousTrack() {
++    emit(event: AudioConstants.remoteCommand, payload: ["command": "previous"])
++  }
++
+   func resumePlayback() {
+     ref.play()
+   }

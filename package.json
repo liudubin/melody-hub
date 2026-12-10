@@ -1,0 +1,29 @@
+{
+  "name": "melody-hub",
+  "private": true,
+  "version": "0.1.0",
+  "description": "MelodyHub — iOS 多音源聚合音乐播放器（本地 + 网易云/QQ/酷狗酷我内置适配器 + 可导入 MusicFree 插件 / HTTP 订阅音源）",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "patch-package",
+    "mobile": "npm run start --workspace @melodyhub/mobile",
+    "mobile:go": "npm run start:go --workspace @melodyhub/mobile",
+    "gateway": "npm run dev --workspace @melodyhub/gateway",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "ios:install": "pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/install-ipa.ps1"
+  },
+  "devDependencies": {
+    "patch-package": "^8.0.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

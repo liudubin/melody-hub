@@ -1,0 +1,104 @@
+name: iOS build
+
+# Produces a MelodyHub IPA from the Expo project (CNG: `ios/` is generated on the runner).
+#
+#   signing=adhoc  → unsigned build + ad-hoc signature. Installs on jailbroken devices via
+#                    AppSync Unified, and can be re-signed by Sideloadly / AltStore.
+#   signing=cert   → signed with a paid Apple Developer certificate stored in secrets
+#                    (APPLE_CERT_P12_BASE64, APPLE_CERT_PASSWORD, APPLE_PROVISION_PROFILE_BASE64).
+#
+# Trigger it manually (Actions → iOS build → Run workflow) or by pushing a tag `build-*`,
+# which also attaches the IPA to a GitHub Release so the phone can download it directly.
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "dev = debug build with expo-dev-client (connects to `expo start --dev-client`); release = optimized build"
+        type: choice
+        options: [dev, release]
+        default: dev
+      signing:
+        description: "adhoc (default) or cert (requires secrets)"
+        type: choice
+        options: [adhoc, cert]
+        default: adhoc
+  push:
+    tags: ["build-*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build IPA (${{ inputs.profile || 'dev' }}, ${{ inputs.signing || 'adhoc' }})
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      CI: "1"
+      EXPO_NO_TELEMETRY: "1"
+      EXPO_NO_DOTENV: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies (postinstall applies patches/)
+        run: npm ci
+
+      - name: Cache CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            apps/mobile/ios/Pods
+          key: pods-${{ runner.os }}-${{ hashFiles('apps/mobile/package.json', 'package-lock.json') }}
+          restore-keys: pods-${{ runner.os }}-
+
+      - name: Show toolchain
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          node --version
+          npm --version
+
+      - name: Build ad-hoc signed IPA
+        if: ${{ (inputs.signing || 'adhoc') != 'cert' }}
+        run: bash scripts/build-ios-unsigned.sh "${{ inputs.profile || 'dev' }}"
+
+      - name: Build certificate-signed IPA
+        if: ${{ (inputs.signing || 'adhoc') == 'cert' }}
+        env:
+          APPLE_CERT_P12_BASE64: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          APPLE_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISION_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: bash scripts/build-ios-signed.sh "${{ inputs.profile || 'dev' }}"
+
+      - name: Locate IPA
+        id: ipa
+        run: echo "path=$(ls dist/*.ipa | head -n 1)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: melodyhub-${{ inputs.profile || 'dev' }}-ipa
+          path: ${{ steps.ipa.outputs.path }}
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Attach to release (tag pushes only)
+        if: startsWith(github.ref, 'refs/tags/build-')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.ipa.outputs.path }}
+          generate_release_notes: true
