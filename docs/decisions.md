@@ -42,6 +42,10 @@
 ## D10 · 2026-12-10 · 日常迭代用 Expo Go + dev build
 Expo Go 看纯 JS 的 UI 改动；dev build（expo-dev-client）验证原生行为并热更新；仅原生依赖变化时重新出包。
 
+**真机实测补充（iOS 17.1.1，Expo Go 58.0.8）**：Expo Go 自身没有后台音频资格（系统日志 `Background entitlement: NO … not allowed to play in the background`），
+锁屏即暂停；锁屏上一首/下一首也依赖补丁。因此**后台播放、锁屏控制、来电恢复等一切音频行为验收只能在 dev build 上做**。
+另：新版 Expo Go 要求手机 Expo Go 与电脑 Expo CLI 登录同一 Expo 账号（`npx expo login`），否则 Metro 返回 "You need to be signed in"。
+
 ## 待定 / 后续决策
 - HTTP 订阅的字段映射表达力（Phase 4 设计 spec 时定）。
 - 网关插件沙箱是否升级为 `worker_threads`（Phase 4 视稳定性决定）。

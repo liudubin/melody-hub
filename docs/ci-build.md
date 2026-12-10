@@ -51,6 +51,9 @@ npm run mobile      # expo start --dev-client
 
 手机与 PC 同网时 App 自动连 Metro，JS 改动即时刷新；**只有原生依赖变化（app.json 插件、新的原生模块、补丁变更）才需要重新出包**。
 
+> Expo Go 只适合看纯 JS 的界面改动：它没有后台音频资格（锁屏即停），锁屏切歌也依赖补丁；这些都要用 dev build 验证。
+> 另外 Expo Go 要求电脑上的 Expo CLI 已登录同一账号（`npx expo login`），且 Expo Go 首页不显示地址输入框时，用 `exp://<地址>` 的二维码扫码打开。
+
 ## 6. 常见问题
 
 | 现象 | 处理 |
