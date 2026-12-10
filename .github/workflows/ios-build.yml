@@ -43,11 +43,11 @@ jobs:
       EXPO_NO_TELEMETRY: "1"
       EXPO_NO_DOTENV: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -64,10 +64,15 @@ jobs:
           key: pods-${{ runner.os }}-${{ hashFiles('apps/mobile/package.json', 'package-lock.json') }}
           restore-keys: pods-${{ runner.os }}-
 
-      - name: Show toolchain
+      - name: Select newest Xcode (Expo 58 / RN 0.88 need Swift tools 6.2 → Xcode 26+)
         run: |
-          sudo xcode-select -s /Applications/Xcode.app
+          echo "installed Xcodes:"; ls -d /Applications/Xcode*.app
+          LATEST="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
+          echo "selecting: $LATEST"
+          sudo xcode-select -s "$LATEST"
           xcodebuild -version
+          swift --version 2>&1 | head -n 1
+          xcodebuild -showsdks | grep -i iphoneos || true
           node --version
           npm --version
 
