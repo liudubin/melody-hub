@@ -64,12 +64,23 @@ jobs:
           key: pods-${{ runner.os }}-${{ hashFiles('apps/mobile/package.json', 'package-lock.json') }}
           restore-keys: pods-${{ runner.os }}-
 
-      - name: Select newest Xcode (Expo 58 / RN 0.88 need Swift tools 6.2 → Xcode 26+)
+      - name: Select Xcode with Swift 6.2 (Expo 58 / RN 0.88; 26.3's Swift 6.3 rejects expo-modules-jsi)
         run: |
           echo "installed Xcodes:"; ls -d /Applications/Xcode*.app
-          LATEST="$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)"
-          echo "selecting: $LATEST"
-          sudo xcode-select -s "$LATEST"
+          SELECTED=""
+          for xc in $(ls -d /Applications/Xcode_26*.app | sort -rV); do
+            ver="$(DEVELOPER_DIR="$xc/Contents/Developer" swift --version 2>/dev/null | awk '/Swift version/ {print $3}')"
+            echo "$xc → Swift ${ver:-unknown}"
+            case "$ver" in
+              6.2*) SELECTED="$xc"; break ;;
+            esac
+          done
+          if [ -z "$SELECTED" ]; then
+            echo "no Swift 6.2 toolchain found; falling back to the lowest Xcode 26"
+            SELECTED="$(ls -d /Applications/Xcode_26*.app | sort -V | head -n 1)"
+          fi
+          echo "selecting: $SELECTED"
+          sudo xcode-select -s "$SELECTED"
           xcodebuild -version
           swift --version 2>&1 | head -n 1
           xcodebuild -showsdks | grep -i iphoneos || true
