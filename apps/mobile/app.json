@@ -17,7 +17,7 @@
       ]
     },
     "ios": {
-      "bundleIdentifier": "com.melodyhub.app",
+      "bundleIdentifier": "com.liudubin.melodyhub",
       "supportsTablet": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "zh_CN",

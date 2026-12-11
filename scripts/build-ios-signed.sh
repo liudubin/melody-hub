@@ -84,6 +84,11 @@ xcodebuild \
   -quiet \
   archive
 
+echo "[sign] bundle id"
+BUNDLE_ID="$(cd "$ROOT" && node -e "process.stdout.write(require('./apps/mobile/app.json').expo.ios.bundleIdentifier)")"
+[ -n "$BUNDLE_ID" ] || { echo "could not read ios.bundleIdentifier from apps/mobile/app.json" >&2; exit 1; }
+echo "[sign] bundle id: $BUNDLE_ID"
+
 cat > "$WORK_DIR/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -93,7 +98,7 @@ cat > "$WORK_DIR/ExportOptions.plist" <<PLIST
   <key>signingStyle</key><string>manual</string>
   <key>teamID</key><string>$TEAM_ID</string>
   <key>provisioningProfiles</key>
-  <dict><key>com.melodyhub.app</key><string>$PROFILE_NAME</string></dict>
+  <dict><key>$BUNDLE_ID</key><string>$PROFILE_NAME</string></dict>
 </dict>
 </plist>
 PLIST
