@@ -101,3 +101,43 @@ index de76b97..32111a7 100644
        }
      }
      body(slot.pointee)
+diff --git a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/NonisolatedUnsafeVar.swift b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/NonisolatedUnsafeVar.swift
+index e9c0c43..64979c4 100644
+--- a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/NonisolatedUnsafeVar.swift
++++ b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/NonisolatedUnsafeVar.swift
+@@ -1,11 +1,12 @@
+ /// Unsafe wrapper to make non-Sendable types shareable across concurrency domains without compiler enforcement.
+ /// Use with extreme caution as it bypasses Swift's concurrency safety checks.
+-internal final class NonisolatedUnsafeVar<VarType>: Sendable {
+-  nonisolated(unsafe) var value: VarType! = nil
++/// MelodyHub patch: `public` so that `@inlinable` functions in this module can use it.
++public final class NonisolatedUnsafeVar<VarType>: Sendable {
++  public nonisolated(unsafe) var value: VarType! = nil
+ 
+-  init() {}
++  public init() {}
+ 
+-  init(_ value: VarType) {
++  public init(_ value: VarType) {
+     self.value = value
+   }
+ }
+diff --git a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/UncheckedSendable.swift b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/UncheckedSendable.swift
+index 25e0db0..2d16d1c 100644
+--- a/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/UncheckedSendable.swift
++++ b/node_modules/expo-modules-jsi/apple/Sources/ExpoModulesJSI/Utilities/UncheckedSendable.swift
+@@ -4,10 +4,11 @@
+ /// Use it instead of a `nonisolated(unsafe) let` local captured by such a closure: Swift 6.2 still reports
+ /// "sending '...' risks causing data races" for those, while a capture of a `Sendable` value passes on every version.
+ /// The caller is responsible for making sure the value is never accessed concurrently.
+-internal struct UncheckedSendable<Value>: @unchecked Sendable {
+-  let value: Value
++/// MelodyHub patch: `public` so that `@inlinable` functions in this module can use it.
++public struct UncheckedSendable<Value>: @unchecked Sendable {
++  public let value: Value
+ 
+-  init(_ value: Value) {
++  public init(_ value: Value) {
+     self.value = value
+   }
+ }
