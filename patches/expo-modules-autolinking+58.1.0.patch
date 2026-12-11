@@ -1,0 +1,15 @@
+diff --git a/node_modules/expo-modules-autolinking/build/platforms/apple/moduleScanner.js b/node_modules/expo-modules-autolinking/build/platforms/apple/moduleScanner.js
+index 093a8f5..de3b294 100644
+--- a/node_modules/expo-modules-autolinking/build/platforms/apple/moduleScanner.js
++++ b/node_modules/expo-modules-autolinking/build/platforms/apple/moduleScanner.js
+@@ -136,8 +136,9 @@ async function scanExpoModulesAsync(scanner, packageRoots) {
+     }
+     let output;
+     try {
++        // MelodyHub patch: allow raising the scan timeout on slow CI runners (Intel macOS took > 5 s).
+         output = await scanner.scanModules(roots, {
+-            timeout: 5000
++            timeout: Number(process.env.EXPO_MODULES_SCAN_TIMEOUT_MS) || 5000
+         });
+     } catch (error) {
+         console.warn(`warning: Scanning for Expo modules failed, only modules declared in expo-module.config.json will be linked: ${error.message ?? error}`);

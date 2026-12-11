@@ -47,6 +47,8 @@ jobs:
       CI: "1"
       EXPO_NO_TELEMETRY: "1"
       EXPO_NO_DOTENV: "1"
+      # Slow (Intel) runners exceed the 5 s default of the Expo module scanner, see patches/expo-modules-autolinking
+      EXPO_MODULES_SCAN_TIMEOUT_MS: "120000"
     steps:
       - uses: actions/checkout@v5
         with:
